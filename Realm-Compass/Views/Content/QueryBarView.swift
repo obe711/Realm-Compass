@@ -3,11 +3,18 @@ import SwiftUI
 /// Query bar for filtering and sorting documents
 struct QueryBarView: View {
     @Binding var filterText: String
+    @Binding var sortText: String
+    @Binding var ascending: Bool
+    
     let onApply: () -> Void
     let onClear: () -> Void
+    let onApplySort: () -> Void
+    let onClearSort: () -> Void
+    
     let schema: SchemaInfo?
     
     @State private var showHelp = false
+    @State private var isValidKeyPath = false
     
     var body: some View {
         VStack(spacing: 0) {
@@ -44,7 +51,7 @@ struct QueryBarView: View {
                 }
                 
                 // Apply button
-                Button("Apply") {
+                Button("Find") {
                     onApply()
                 }
                 .buttonStyle(.borderedProminent)
@@ -53,9 +60,84 @@ struct QueryBarView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(Color(nsColor: .textBackgroundColor).opacity(0.5))
+            
+            //Spacer()
+            
+            HStack(spacing: 8) {
+                // Filter icon
+                if sortText.isEmpty {
+                    Image(systemName: "circle")
+                        .foregroundColor(.secondary)
+                } else {
+                    
+                    Button(action: {
+                        ascending.toggle()
+                        onApplySort()
+                    }) {
+                        if ascending {
+                            Image(systemName: "arrowshape.up.fill")
+                                .foregroundColor(.secondary)
+                        } else {
+                            Image(systemName: "arrowshape.down")
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                }
+                
+        
+                HStack(spacing: 1) {
+                    // Sort text field
+                    TextField("Sort:", text: $sortText)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: isValidKeyPath ? 15 : 13, design: .monospaced))
+                        .foregroundColor(isValidKeyPath ? .blue : .primary)
+                        
+                        .onSubmit {
+                            onApplySort()
+                        }
+                        .onChange(of: sortText) { _, newValue in
+                            guard let properties = schema?.properties else {
+                                isValidKeyPath = false
+                                return
+                            }
+                            
+                            isValidKeyPath = !newValue.isEmpty && properties.contains { $0.name == newValue }
+                        }
+                    
+
+                    if isValidKeyPath {
+                        if let properties = schema?.properties {
+                            
+                            if let sortKey = properties.first(where: { $0.name == sortText }) {
+                                Text("(\(sortKey.type))")
+                                    //.textFieldStyle(.plain)
+                                    .font(.system(size: 13, design: .monospaced))
+                            }
+                            
+                        }
+                    }
+                }
+                .padding(2)
+               
+                // Clear button
+                if !sortText.isEmpty {
+                    Button(action: onClearSort) {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+                
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(nsColor: .textBackgroundColor).opacity(0.5))
         }
     }
 }
+
+
+
 
 /// Help popover showing filter syntax
 struct FilterHelpView: View {
@@ -136,11 +218,16 @@ struct FilterExample: View {
 
 #Preview {
     @Previewable @State var filter = ""
-    
+    @Previewable @State var sort = ""
+    @Previewable @State var ascending = false
     return QueryBarView(
         filterText: $filter,
+        sortText: $sort,
+        ascending: $ascending,
         onApply: { print("Apply") },
         onClear: { print("Clear") },
+        onApplySort: { print("Apply sort") },
+        onClearSort: { print("Clear") },
         schema: SchemaInfo(
             name: "User",
             primaryKey: "_id",

@@ -5,6 +5,8 @@ struct DocumentListView: View {
     @ObservedObject var appState: AppState
     
     @State private var filterText = ""
+    @State private var sortText = ""
+    @State private var ascending: Bool = false
     @State private var showFilterError = false
     @State private var filterErrorMessage = ""
     @State private var showExportOptions = false
@@ -17,8 +19,12 @@ struct DocumentListView: View {
             // Query bar
             QueryBarView(
                 filterText: $filterText,
+                sortText: $sortText,
+                ascending: $ascending,
                 onApply: applyFilter,
                 onClear: clearFilter,
+                onApplySort: applySort,
+                onClearSort:clearFilter,
                 schema: appState.detailedSchema
             )
             
@@ -226,6 +232,26 @@ struct DocumentListView: View {
                 filterErrorMessage = "Invalid filter syntax"
             }
         }
+    }
+    
+    private func applySort() {
+       showFilterError = false
+        Task {
+            await appState.applySort(keyPath: sortText, ascending: ascending)
+            
+            if let error = appState.errorMessage, error.contains("predicate") || error.contains("sort") {
+                showFilterError = true
+                filterErrorMessage = "Invalid sort key path"
+            }
+        }
+    }
+    
+    private func clearSort() {
+        sortText = ""
+        //showFilterError = false
+//        Task {
+//            await appState.applyFilter("")
+//        }
     }
     
     private func clearFilter() {
