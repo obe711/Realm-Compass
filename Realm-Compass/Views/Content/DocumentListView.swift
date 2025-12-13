@@ -174,7 +174,8 @@ struct DocumentListView: View {
                         schema: appState.detailedSchema,
                         isSelected: appState.selectedDocument.map {
                             appState.getPrimaryKeyValue(from: $0) == appState.getPrimaryKeyValue(from: appState.documents[index])
-                        } ?? false
+                        } ?? false,
+                        index: index
                     )
                     .tag(index)
                     .contextMenu {
@@ -391,6 +392,7 @@ struct DocumentRowView: View {
     let document: [String: Any]
     let schema: SchemaInfo?
     let isSelected: Bool
+    let index: Int
     
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -398,6 +400,10 @@ struct DocumentRowView: View {
             HStack {
                 if let id = getDocumentId() {
                     HStack(spacing: 4) {
+                        Text("\(index).")
+                            .font(.system(size: 10))
+                            .foregroundColor(.secondary)
+                        
                         Image(systemName: "key")
                             .font(.system(size: 10))
                             .foregroundColor(.yellow)
@@ -424,7 +430,7 @@ struct DocumentRowView: View {
     }
     
     private func getDocumentId() -> String? {
-        if let objectId = document["_id"] as? [String: Any],
+        if let objectId = document["id"] as? [String: Any],
            let value = objectId["value"] as? String {
             return value
         }

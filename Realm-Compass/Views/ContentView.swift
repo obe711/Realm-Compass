@@ -12,7 +12,7 @@ struct ContentView: View {
         } content: {
             // Content: Document list
             ContentColumnView(appState: appState)
-                .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 500)
+                .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: nil)
         } detail: {
             // Detail: Document viewer
             DetailColumnView(appState: appState)

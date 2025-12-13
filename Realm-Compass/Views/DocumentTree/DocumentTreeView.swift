@@ -15,10 +15,14 @@ public struct DocumentTreeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 let nodes = DocumentNode.fromDocument(document)
                 ForEach(nodes) { node in
-                    NodeRowView(
-                        node: node,
-                        expandedNodes: $expandedNodes
-                    )
+                    
+                    if node.key != "_type" {
+                        NodeRowView(
+                            node: node,
+                            expandedNodes: $expandedNodes
+                        )
+                    }
+                   
                 }
             }
             .padding()
@@ -224,37 +228,51 @@ struct DocumentPreviewView: View {
     var body: some View {
         HStack(spacing: 4) {
             // Show _id or first few fields
-            if let id = document["_id"] {
-                let node = DocumentNode(key: "_id", value: id)
-                HStack(spacing: 2) {
-                    Text("_id:")
-                        .foregroundColor(.gray)
-                    Text(node.displayValue)
-                        .foregroundColor(node.value.color)
-                }
-            }
+//            if let id = document["id"] {
+//                let node = DocumentNode(key: "id", value: id)
+//                HStack(spacing: 2) {
+//                    Text("id:")
+//                        .foregroundColor(.gray)
+//                    Text(node.displayValue)
+//                        .foregroundColor(node.value.color)
+//                }
+//            }
             
-            // Show a preview of other fields
-            let otherKeys = document.keys.filter { $0 != "_id" && !$0.hasPrefix("_") }.prefix(3)
-            ForEach(Array(otherKeys), id: \.self) { key in
-                if let value = document[key] {
-                    let node = DocumentNode(key: key, value: value)
-                    HStack(spacing: 2) {
-                        Text(",")
-                            .foregroundColor(.gray)
-                        Text("\(key):")
-                            .foregroundColor(.gray)
-                        Text(node.displayValue)
-                            .foregroundColor(node.value.color)
-                            .lineLimit(1)
-                    }
-                }
-            }
+          //  VStack() {
+                // Show a preview of other fields
+                let otherKeys = document.keys.filter { $0 != "id" && !$0.hasPrefix("_") }.prefix(3)
+                
+                DocumentTreeView(document:document)
+//                ForEach(Array(otherKeys), id: \.self) { key in
+//                    if let value = document[key] {
+//                        let node = DocumentNode(key: key, value: value)
+//                        VStack(spacing: 2) {
+//    //                        Text(",")
+//    //                            .foregroundColor(.gray)
+//                            Text("\(key):")
+//                                .foregroundColor(.gray)
+//                            Text(node.displayValue)
+//                                .foregroundColor(node.value.color)
+//                                .lineLimit(1)
+//                        }
+//    //                    VStack(spacing: 2) {
+//    //                        Text(",")
+//    //                            .foregroundColor(.gray)
+//    //                        Text("\(key):")
+//    //                            .foregroundColor(.gray)
+//    //                        Text(node.displayValue)
+//    //                            .foregroundColor(node.value.color)
+//    //                            .lineLimit(1)
+//    //                    }
+//                    }
+//                }
+           // }
             
-            if document.keys.count > 4 {
-                Text(", ...")
-                    .foregroundColor(.gray)
-            }
+            
+//            if document.keys.count > 4 {
+//                Text(", ...")
+//                    .foregroundColor(.gray)
+//            }
         }
         .font(.system(.caption, design: .monospaced))
         .frame(maxWidth: maxWidth, alignment: .leading)

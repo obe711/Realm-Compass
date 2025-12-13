@@ -14,20 +14,6 @@ public struct EditableDocumentTreeView: View {
         self.schema = schema
     }
     
-//    struct WindowAccessor: NSViewRepresentable {
-//        func makeNSView(context: Context) -> NSView {
-//            let view = NSView()
-//            DispatchQueue.main.async {
-//                view.window?.makeKeyAndOrderFront(nil)
-//                NSApp.activate(ignoringOtherApps: true)
-//            }
-//            return view
-//        }
-//        
-//        func updateNSView(_ nsView: NSView, context: Context) {}
-//    }
-
-
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
