@@ -24,7 +24,7 @@ struct DocumentListView: View {
                 onApply: applyFilter,
                 onClear: clearFilter,
                 onApplySort: applySort,
-                onClearSort:clearFilter,
+                onClearSort: clearSort,
                 schema: appState.detailedSchema
             )
             
@@ -248,10 +248,10 @@ struct DocumentListView: View {
     
     private func clearSort() {
         sortText = ""
-        //showFilterError = false
-//        Task {
-//            await appState.applyFilter("")
-//        }
+        showFilterError = false
+        Task {
+            await appState.applySort(keyPath: "id", ascending: false)
+        }
     }
     
     private func clearFilter() {
