@@ -141,5 +141,5 @@ MIT License - See LICENSE file for details.
 
 ## Related
 
-- [RealmInspector SDK](../RealmInspector) - iOS SDK for exposing Realm data
+- [RealmInspector SDK](https://github.com/obe711/RealmSwift-Inspector-SDK) - iOS SDK for exposing Realm data
 - [Realm Swift](https://github.com/realm/realm-swift) - Realm database for iOS
