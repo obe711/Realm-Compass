@@ -329,7 +329,24 @@ public final class DeviceConnection: ObservableObject {
             "primaryKey": primaryKey
         ])
     }
-
+    
+    /// Delete a collection
+    public func dropCollection(typeName: String, primaryKey: Any) async throws -> [String: Any]? {
+        let response = try await request(.deleteAllInCollection, params: [
+            "typeName": typeName
+        ])
+        
+        return response?.dictionary
+    }
+    
+    /// Delete database
+    public func dropDatabase(typeName: String, primaryKey: Any) async throws -> [String: Any]? {
+        let response = try await request(.deleteAllInDatabase, params: [:])
+        
+        return response?.dictionary
+    }
+    
+    
     /// Update an existing document
     public func updateDocument(typeName: String, primaryKey: Any, data: [String: Any]) async throws -> [String: Any]? {
         let response = try await request(.updateDocument, params: [

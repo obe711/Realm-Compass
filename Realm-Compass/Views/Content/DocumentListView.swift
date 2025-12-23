@@ -13,6 +13,7 @@ struct DocumentListView: View {
     @State private var isExporting = false
     @State private var exportProgress: ExportProgress?
     @State private var showCreateSheet = false
+    @State private var showDeleteAllConfirmation = false
     
     var body: some View {
         VStack(spacing: 0) {
@@ -75,6 +76,18 @@ struct DocumentListView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
                 .disabled(appState.detailedSchema == nil)
+
+                // Delete All button
+                Button(action: { showDeleteAllConfirmation = true }) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "trash")
+                        Text("Delete All")
+                    }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(appState.documents.isEmpty)
+                .foregroundColor(.red)
 
                 // Export button
                 Button(action: { showExportOptions = true }) {
@@ -219,6 +232,16 @@ struct DocumentListView: View {
             if let schema = appState.detailedSchema {
                 CreateDocumentSheet(appState: appState, schema: schema)
             }
+        }
+        .alert("Delete All Documents", isPresented: $showDeleteAllConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete All", role: .destructive) {
+                Task {
+                    await appState.dropCollection()
+                }
+            }
+        } message: {
+            Text("Are you sure you want to delete all documents in this collection? This action cannot be undone.")
         }
     }
 

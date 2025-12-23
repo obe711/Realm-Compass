@@ -306,6 +306,30 @@ public final class AppState: ObservableObject {
         }
     }
 
+    /// Drop collection (delete all documents)
+    public func dropCollection() async {
+        guard let connection = connection,
+              let schema = selectedSchema else {
+            errorMessage = "No connection or schema selected"
+            return
+        }
+
+        errorMessage = nil
+
+        do {
+            // Drop the entire collection
+            _ = try await connection.dropCollection(typeName: schema.name, primaryKey: "")
+
+            // Clear selected document
+            selectedDocument = nil
+
+            // Refresh the document list
+            await refresh()
+        } catch {
+            errorMessage = "Failed to drop collection: \(error.localizedDescription)"
+        }
+    }
+
     // MARK: - Document Editing
 
     /// Enter edit mode for a document
